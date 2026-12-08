@@ -1,7 +1,6 @@
 import type { RequestHandler } from 'express';
-import type { QueryResultRow } from 'pg';
 
-type Service<T extends QueryResultRow> = {
+export type CrudService<T> = {
   findAll(): Promise<T[]>;
   findById(id: string): Promise<T>;
   create(data: Record<string, unknown>): Promise<T>;
@@ -9,7 +8,7 @@ type Service<T extends QueryResultRow> = {
   delete(id: string): Promise<void>;
 };
 
-export function createCrudController<T extends QueryResultRow>(service: Service<T>) {
+export function createCrudController<T>(service: CrudService<T>) {
   const list: RequestHandler = async (_request, response, next) => {
     try {
       response.json(await service.findAll());

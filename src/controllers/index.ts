@@ -1,20 +1,20 @@
-import { createCrudController } from './base.controller.js';
 import {
   aiRecommendationService,
   answerService,
-  dimensionService,
-  optionService,
+  assessmentSessionService,
+  categoryScoreService,
+  consultantReviewService,
   participantService,
   questionService,
-  testSessionService,
   userService,
 } from '../services/index.js';
+import { createCrudController } from './base.controller.js';
 
 export const userController = createCrudController(userService);
 export const participantController = createCrudController(participantService);
-export const dimensionController = createCrudController(dimensionService);
 export const questionController = createCrudController(questionService);
-export const optionController = createCrudController(optionService);
-export const testSessionController = createCrudController(testSessionService);
+export const assessmentSessionController = createCrudController(assessmentSessionService);
 export const answerController = createCrudController(answerService);
+export const categoryScoreController = createCrudController(categoryScoreService);
 export const aiRecommendationController = createCrudController(aiRecommendationService);
+export const consultantReviewController = createCrudController(consultantReviewService);

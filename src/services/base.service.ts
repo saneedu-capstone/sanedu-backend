@@ -1,7 +1,6 @@
-import type { QueryResultRow } from 'pg';
 import { AppError } from '../types/app-error.js';
 
-type Repository<T extends QueryResultRow> = {
+export type CrudRepository<T> = {
   findAll(): Promise<T[]>;
   findById(id: string): Promise<T | null>;
   create(data: Record<string, unknown>): Promise<T>;
@@ -9,8 +8,8 @@ type Repository<T extends QueryResultRow> = {
   delete(id: string): Promise<boolean>;
 };
 
-export class BaseService<T extends QueryResultRow> {
-  constructor(private readonly repository: Repository<T>) {}
+export class BaseService<T> {
+  constructor(private readonly repository: CrudRepository<T>) {}
 
   findAll(): Promise<T[]> {
     return this.repository.findAll();

@@ -1,10 +1,65 @@
+import {
+  aiRecommendations,
+  answers,
+  assessmentSessions,
+  categoryScores,
+  consultantReviews,
+  participants,
+  questions,
+  users,
+} from '../db/schema.js';
 import { BaseRepository } from './base.repository.js';
 
-export const userRepository = new BaseRepository('users', 'id', ['name', 'email', 'password_hash']);
-export const participantRepository = new BaseRepository('participants', 'id', ['participant_code', 'full_name', 'school', 'education_level', 'school_track']);
-export const dimensionRepository = new BaseRepository('dimensions', 'code', ['code', 'name', 'max_score']);
-export const questionRepository = new BaseRepository('questions', 'id', ['order_no', 'text']);
-export const optionRepository = new BaseRepository('options', 'id', ['question_id', 'label', 'dimension_code', 'points']);
-export const testSessionRepository = new BaseRepository('test_sessions', 'id', ['participant_id', 'test_code', 'scoring_version', 'status', 'scores', 'submitted_at', 'scored_at']);
-export const answerRepository = new BaseRepository('answers', 'id', ['session_id', 'question_id', 'option_id']);
-export const aiRecommendationRepository = new BaseRepository('ai_recommendations', 'id', ['session_id', 'status', 'output', 'error_code', 'review_status', 'edited_content', 'reviewed_by', 'reviewed_at']);
+export const userRepository = new BaseRepository(users, users.id, ['email', 'password_hash', 'role']);
+
+export const participantRepository = new BaseRepository(participants, participants.id, [
+  'user_id',
+  'participant_code',
+  'full_name',
+]);
+
+export const questionRepository = new BaseRepository(
+  questions,
+  questions.id,
+  ['number', 'category', 'statement'],
+  'number',
+);
+
+export const assessmentSessionRepository = new BaseRepository(assessmentSessions, assessmentSessions.id, [
+  'participant_id',
+  'status',
+  'result_released_at',
+]);
+
+export const answerRepository = new BaseRepository(
+  answers,
+  answers.id,
+  ['session_id', 'question_id', 'value'],
+  'number',
+);
+
+export const categoryScoreRepository = new BaseRepository(
+  categoryScores,
+  categoryScores.id,
+  ['session_id', 'category', 'raw_score', 'max_score', 'is_top'],
+  'number',
+);
+
+export const aiRecommendationRepository = new BaseRepository(aiRecommendations, aiRecommendations.id, [
+  'session_id',
+  'status',
+  'error_code',
+  'config_id',
+  'model_name',
+  'prompt_version',
+  'input_payload',
+  'output_payload',
+]);
+
+export const consultantReviewRepository = new BaseRepository(consultantReviews, consultantReviews.id, [
+  'ai_recommendation_id',
+  'reviewer_id',
+  'status',
+  'final_text',
+  'reviewed_at',
+]);

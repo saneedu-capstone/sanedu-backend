@@ -1,11 +1,17 @@
 import { Router } from 'express';
-import type { QueryResultRow } from 'pg';
 import { createCrudController } from '../controllers/base.controller.js';
-import { aiRecommendationController, answerController, dimensionController, optionController, participantController, questionController, testSessionController, userController } from '../controllers/index.js';
+import {
+  aiRecommendationController,
+  answerController,
+  assessmentSessionController,
+  categoryScoreController,
+  consultantReviewController,
+  participantController,
+  questionController,
+  userController,
+} from '../controllers/index.js';
 
-type Controller = ReturnType<typeof createCrudController<QueryResultRow>>;
-
-function crudRouter(controller: Controller): Router {
+function crudRouter<T>(controller: ReturnType<typeof createCrudController<T>>): Router {
   return Router()
     .get('/', controller.list)
     .post('/', controller.create)
@@ -18,9 +24,9 @@ export const apiRouter = Router();
 
 apiRouter.use('/users', crudRouter(userController));
 apiRouter.use('/participants', crudRouter(participantController));
-apiRouter.use('/dimensions', crudRouter(dimensionController));
 apiRouter.use('/questions', crudRouter(questionController));
-apiRouter.use('/options', crudRouter(optionController));
-apiRouter.use('/test-sessions', crudRouter(testSessionController));
+apiRouter.use('/assessment-sessions', crudRouter(assessmentSessionController));
 apiRouter.use('/answers', crudRouter(answerController));
+apiRouter.use('/category-scores', crudRouter(categoryScoreController));
 apiRouter.use('/ai-recommendations', crudRouter(aiRecommendationController));
+apiRouter.use('/consultant-reviews', crudRouter(consultantReviewController));
