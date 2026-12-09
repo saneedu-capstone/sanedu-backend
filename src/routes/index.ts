@@ -1,32 +1,10 @@
 import { Router } from 'express';
-import { createCrudController } from '../controllers/base.controller.js';
-import {
-  aiRecommendationController,
-  answerController,
-  assessmentSessionController,
-  categoryScoreController,
-  consultantReviewController,
-  participantController,
-  questionController,
-  userController,
-} from '../controllers/index.js';
-
-function crudRouter<T>(controller: ReturnType<typeof createCrudController<T>>): Router {
-  return Router()
-    .get('/', controller.list)
-    .post('/', controller.create)
-    .get('/:id', controller.getById)
-    .patch('/:id', controller.update)
-    .delete('/:id', controller.remove);
-}
+import { requireAuth, requireRole } from '../middlewares/auth.js';
+import { authRouter } from '../modules/auth/routes.js';
+import { studentRouter } from '../modules/sessions/routes.js';
 
 export const apiRouter = Router();
 
-apiRouter.use('/users', crudRouter(userController));
-apiRouter.use('/participants', crudRouter(participantController));
-apiRouter.use('/questions', crudRouter(questionController));
-apiRouter.use('/assessment-sessions', crudRouter(assessmentSessionController));
-apiRouter.use('/answers', crudRouter(answerController));
-apiRouter.use('/category-scores', crudRouter(categoryScoreController));
-apiRouter.use('/ai-recommendations', crudRouter(aiRecommendationController));
-apiRouter.use('/consultant-reviews', crudRouter(consultantReviewController));
+apiRouter.use('/v1/auth', authRouter);
+apiRouter.get('/v1/admin/sessions', requireAuth, requireRole('consultant'), (_request, response) => response.json({ items: [] }));
+apiRouter.use('/v1', studentRouter);

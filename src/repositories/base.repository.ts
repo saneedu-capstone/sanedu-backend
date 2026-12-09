@@ -50,7 +50,7 @@ export class BaseRepository<TTable extends AnyPgTable> {
     if (this.idType === 'number') {
       const num = Number(id);
       if (!Number.isInteger(num) || num <= 0) {
-        throw new AppError(400, 'ID tidak valid');
+        throw new AppError(400, 'INVALID_INPUT', 'ID tidak valid');
       }
       return num;
     }

@@ -1,0 +1,114 @@
+Project san_edu_tmb {
+  database_type: 'PostgreSQL'
+  Note: 'ERD MVP (ringkas) - Tes Minat Bakat San Edu (A26-CS078)'
+}
+
+Enum session_status {
+  in_progress
+  scored
+  reviewed
+}
+
+Enum ai_status {
+  pending
+  ready
+  failed
+}
+
+Enum user_role {
+  student
+  consultant
+}
+
+Enum review_status {
+  approved
+  edited
+  rejected
+}
+
+Table users {
+  id uuid [pk, default: `gen_random_uuid()`]
+  email varchar(150) [not null, unique]
+  password_hash varchar(255) [not null]
+  role user_role [not null]
+  Note: 'Akun login. Siswa mendaftar sendiri, konsultan dibuat manual'
+}
+
+Table participants {
+  id uuid [pk, default: `gen_random_uuid()`]
+  user_id uuid [not null, unique, note: 'Akun login milik siswa']
+  participant_code varchar(20) [not null, unique, note: 'Kode peserta untuk konsultan. JANGAN dikirim ke AI (kontrak hanya menerima assessment_id)']
+  full_name varchar(150) [not null, note: 'PII - jangan dikirim ke AI']
+}
+
+Table questions {
+  id smallint [pk, increment]
+  number smallint [not null, unique, note: 'Nomor butir 1-237']
+  category varchar(20) [not null, note: '9 kategori bakat atau R/I/A/S/E/C. Dipakai untuk scoring']
+  statement text [not null]
+  Note: 'Di-seed dari JSON statis'
+}
+
+Table assessment_sessions {
+  id uuid [pk, default: `gen_random_uuid()`]
+  participant_id uuid [not null, unique, note: 'Satu sesi per siswa (MVP)']
+  status session_status [not null, default: 'in_progress']
+  result_released_at timestamptz [note: 'NULL = belum boleh dilihat siswa']
+  created_at timestamptz [not null, default: `now()`]
+}
+
+Table answers {
+  id bigint [pk, increment]
+  session_id uuid [not null]
+  question_id smallint [not null]
+  value smallint [not null, note: 'Bakat: 1-5. Minat: S=1, TS=0']
+
+  Indexes {
+    (session_id, question_id) [unique]
+  }
+}
+
+Table category_scores {
+  id bigint [pk, increment]
+  session_id uuid [not null]
+  category varchar(20) [not null]
+  raw_score int [not null]
+  max_score int [not null, note: 'Wajib di kontrak AI. Bakat: 3 butir x 5. Minat: jumlah butir kategori x 1']
+  is_top boolean [not null, default: false, note: 'TRUE untuk semua kategori yang seri di skor tertinggi']
+
+  Indexes {
+    (session_id, category) [unique]
+  }
+}
+
+Table ai_recommendations {
+  id uuid [pk, default: `gen_random_uuid()`]
+  session_id uuid [not null, note: 'Dikirim sebagai assessment_id. participant_code TIDAK boleh dikirim']
+  status ai_status [not null, default: 'pending']
+  error_code varchar(40) [note: 'Isi error.code dari layanan AI saat failed']
+  config_id varchar(50) [note: 'meta.config_id, untuk perbandingan dua konfigurasi']
+  model_name varchar(100) [note: 'meta.model']
+  prompt_version varchar(20) [note: 'meta.prompt_version']
+  input_payload jsonb [not null, note: 'Persis body request ke /v1/recommendations']
+  output_payload jsonb [note: 'Seluruh respons sukses (interpretation, recommendations, disclaimer). Tidak ditampilkan ke siswa']
+  created_at timestamptz [not null, default: `now()`]
+  Note: 'Satu sesi bisa punya beberapa baris (percobaan ulang oleh konsultan). Dashboard menampilkan yang ready terbaru.'
+}
+
+Table consultant_reviews {
+  id uuid [pk, default: `gen_random_uuid()`]
+  ai_recommendation_id uuid [not null, unique]
+  reviewer_id uuid [not null]
+  status review_status [not null]
+  final_text text [note: 'Teks yang dilihat siswa setelah dirilis']
+  reviewed_at timestamptz [not null, default: `now()`]
+}
+
+Ref: participants.user_id - users.id
+Ref: assessment_sessions.participant_id - participants.id
+Ref: answers.session_id > assessment_sessions.id [delete: cascade]
+Ref: answers.question_id > questions.id
+Ref: category_scores.session_id > assessment_sessions.id [delete: cascade]
+Ref: ai_recommendations.session_id > assessment_sessions.id [delete: cascade]
+Ref: consultant_reviews.ai_recommendation_id - ai_recommendations.id
+Ref: consultant_reviews.reviewer_id > users.id

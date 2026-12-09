@@ -17,7 +17,7 @@ export class BaseService<T> {
 
   async findById(id: string): Promise<T> {
     const entity = await this.repository.findById(id);
-    if (!entity) throw new AppError(404, 'Data tidak ditemukan');
+    if (!entity) throw new AppError(404, 'NOT_FOUND', 'Data tidak ditemukan');
     return entity;
   }
 
@@ -27,11 +27,11 @@ export class BaseService<T> {
 
   async update(id: string, data: Record<string, unknown>): Promise<T> {
     const entity = await this.repository.update(id, data);
-    if (!entity) throw new AppError(404, 'Data tidak ditemukan');
+    if (!entity) throw new AppError(404, 'NOT_FOUND', 'Data tidak ditemukan');
     return entity;
   }
 
   async delete(id: string): Promise<void> {
-    if (!(await this.repository.delete(id))) throw new AppError(404, 'Data tidak ditemukan');
+    if (!(await this.repository.delete(id))) throw new AppError(404, 'NOT_FOUND', 'Data tidak ditemukan');
   }
 }

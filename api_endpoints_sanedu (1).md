@@ -188,7 +188,7 @@ Response 200, sudah dirilis:
 ## Konsultan (role: consultant)
 
 ### 10. GET /admin/sessions
-Query: `page` (default 1), `page_size` (default 20, maks 100), `status` (`in_progress` | `scored` | `reviewed`), `released` (`true` | `false`), `q` (nama atau kode peserta).
+Query: `page` (default 1), `page_size` (default 20, maks 100), `status` (`in_progress` | `scored` | `reviewed`), `released` (`true` | `false`), `q` (nama atau kode peserta), `top_category` (kode kategori, mis. `INTRA`), `major` (nama jurusan, pencarian sebagian tanpa membedakan huruf besar kecil), `review_status` (`approved` | `edited` | `rejected` | `none`).
 
 Response 200:
 ```json
@@ -202,6 +202,13 @@ Response 200:
       "ai_status": "ready",
       "released": false,
       "top_categories": ["INTRA", "A"],
+      "recommended_majors": [
+        { "rank": 1, "major": "Statistika", "field": "Saintek" },
+        { "rank": 2, "major": "Teknik Informatika", "field": "Saintek" },
+        { "rank": 3, "major": "Farmasi", "field": "Saintek" }
+      ],
+      "review_status": "edited",
+      "review_outdated": false,
       "created_at": "2026-12-09T08:00:00Z"
     }
   ],
@@ -210,7 +217,11 @@ Response 200:
   "total": 42
 }
 ```
-`ai_status`: `pending` | `ready` | `failed` | `null`.
+- `ai_status`: `pending` | `ready` | `failed` | `null`
+- `recommended_majors`: jurusan dari draf AI `ready` terbaru (`recommendations[]` di `output_payload`, maksimal 3 teratas), atau `null` jika belum ada draf. Ini **draf AI**, bukan keputusan final.
+- `review_status`: status review terbaru sesi ini, atau `null` jika belum direview
+- `review_outdated`: `true` jika konsultan membuat ulang draf (`regenerate`) setelah review, sehingga review itu merujuk ke draf yang lebih lama dari draf terbaru
+- Filter `major` mencocokkan salah satu jurusan di `recommended_majors`. Filter `top_category` mencocokkan kategori dengan `is_top = true`.
 
 ### 11. GET /admin/sessions/:id
 
@@ -241,7 +252,7 @@ Response 200:
 }
 ```
 - `ai.draft` = `null` jika belum ada draf `ready`
-- `ai.draft.output` = isi `output_payload` dari layanan AI apa adanya
+- `ai.draft.output` = isi `output_payload` dari layanan AI apa adanya. Daftar jurusan lengkap (`rank`, `major`, `field`, `reason`, `related_dimensions`) ada di `ai.draft.output.recommendations`
 - `review` = `{ "review_id", "status", "final_text", "reviewed_at" }` atau `null`
 
 ### 12. POST /admin/sessions/:id/regenerate
