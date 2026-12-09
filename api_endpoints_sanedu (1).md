@@ -291,9 +291,109 @@ Error: `SESSION_NOT_SCORED`, `RESULT_ALREADY_RELEASED`.
 
 ---
 
+## Users (Consultant)
+Semua endpoint di bawah butuh `Authorization: Bearer <token>` dengan `role = "consultant"`.
+
+### 15. GET /users
+Query params (opsional):
+- `page` (default `1`), `page_size` (default `20`, maks `100`)
+- `role`: `student` | `consultant`
+- `q`: cari di `email` atau `full_name`
+
+Response 200:
+```json
+{
+  "data": [
+    {
+      "id": "b38d7842-d7e4-460f-9a7b-f8a79c4e4ce9",
+      "email": "budi@example.com",
+      "role": "student",
+      "participant_code": "SE-E8997B",
+      "full_name": "Budi Santoso"
+    }
+  ],
+  "meta": {
+    "page": 1,
+    "page_size": 20,
+    "total": 1,
+    "total_pages": 1
+  }
+}
+```
+
+### 16. GET /users/:id
+Response 200:
+```json
+{
+  "id": "b38d7842-d7e4-460f-9a7b-f8a79c4e4ce9",
+  "email": "budi@example.com",
+  "role": "student",
+  "participant_code": "SE-E8997B",
+  "full_name": "Budi Santoso"
+}
+```
+Error: `USER_NOT_FOUND` (404).
+
+### 17. POST /users
+Request:
+```json
+{
+  "email": "user.baru@example.com",
+  "password": "password123",
+  "role": "student",
+  "full_name": "User Baru"
+}
+```
+- `role`: `student` | `consultant`
+- `full_name`: opsional (jika `role = "student"` atau `full_name` diisi, otomatis membuat data `participants`)
+
+Response 201:
+```json
+{
+  "id": "b38d7842-d7e4-460f-9a7b-f8a79c4e4ce9",
+  "email": "user.baru@example.com",
+  "role": "student",
+  "participant_code": "SE-A1B2C3",
+  "full_name": "User Baru"
+}
+```
+Error: `EMAIL_ALREADY_REGISTERED` (409).
+
+### 18. PATCH /users/:id
+Request (semua field opsional):
+```json
+{
+  "email": "user.baru@example.com",
+  "password": "password123",
+  "role": "student",
+  "full_name": "User Baru Updated"
+}
+```
+
+Response 200:
+```json
+{
+  "id": "b38d7842-d7e4-460f-9a7b-f8a79c4e4ce9",
+  "email": "user.baru@example.com",
+  "role": "student",
+  "participant_code": "SE-A1B2C3",
+  "full_name": "User Baru Updated"
+}
+```
+Error: `USER_NOT_FOUND` (404), `EMAIL_ALREADY_REGISTERED` (409).
+
+### 19. DELETE /users/:id
+Response 200:
+```json
+{ "deleted": true, "id": "b38d7842-d7e4-460f-9a7b-f8a79c4e4ce9" }
+```
+Error: `USER_NOT_FOUND` (404).
+
+---
+
 ## Umum
 
-### 15. GET /health
+### 20. GET /health
 Auth: tidak perlu.
 
 Response 200:
