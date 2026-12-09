@@ -11,7 +11,8 @@
     "test": "vitest run",
     "migrate": "tsx src/db/migrate.ts",
     "seed:consultant": "tsx src/db/seed/consultant.ts",
-    "seed:questions": "tsx src/db/seed/questions.ts"
+    "seed:questions": "tsx src/db/seed/questions.ts",
+    "mock:ai": "tsx src/mock-ai/server.ts"
   },
   "dependencies": {
     "argon2": "^0.45.2",

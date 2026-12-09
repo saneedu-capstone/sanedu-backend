@@ -1,4 +1,5 @@
 import { pool } from '../../config/database.js';
+import { enqueueRecommendation } from '../../services/aiQueue.js';
 import { calculateScores, dimensions } from '../../services/scoring.js';
 import { AppError } from '../../types/app-error.js';
 import type { AnswersInput } from './schema.js';
@@ -75,8 +76,9 @@ export async function submitSession(sessionId: string, userId: string) {
     if (missing.length) throw new AppError(422, 'INCOMPLETE_ANSWERS', 'Masih ada jawaban kosong.', missing);
     for (const score of calculateScores(answered.rows, questions.rows)) await client.query('INSERT INTO category_scores (session_id, category, raw_score, max_score, is_top) VALUES ($1, $2, $3, $4, $5)', [sessionId, score.category, score.raw_score, score.max_score, score.is_top]);
     await client.query("UPDATE assessment_sessions SET status = 'scored' WHERE id = $1", [sessionId]);
-    await client.query("INSERT INTO ai_recommendations (session_id, status, input_payload) VALUES ($1, 'pending', $2::jsonb)", [sessionId, JSON.stringify({})]);
+    const recommendation = await client.query<{ id: string }>("INSERT INTO ai_recommendations (session_id, status, input_payload) VALUES ($1, 'pending', $2::jsonb) RETURNING id", [sessionId, JSON.stringify({})]);
     await client.query('COMMIT');
+    enqueueRecommendation(recommendation.rows[0].id);
     return { session_id: sessionId, status: 'scored', message: 'Jawaban diterima. Hasil sedang ditinjau konsultan.' };
   } catch (error) { await client.query('ROLLBACK'); throw error; } finally { client.release(); }
 }
