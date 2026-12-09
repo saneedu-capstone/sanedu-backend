@@ -62,7 +62,12 @@ export async function register(input: RegisterInput) {
 
   try {
     await client.query('BEGIN');
-    const user = await client.query<{ id: string; email: string }>('INSERT INTO users (email, password_hash, role) VALUES ($1, $2, $3) RETURNING id, email', [email, passwordHash, 'student']);
+    const user = await client.query<{ id: string; email: string }>('INSERT INTO users (email, password_hash, role) VALUES ($1, $2, $3) RETURNING id, email', [email, passwordHash, 'student']).catch((error: unknown) => {
+      if (typeof error === 'object' && error && 'code' in error && error.code === '23505') {
+        throw new AppError(409, 'EMAIL_ALREADY_REGISTERED', 'Email sudah terdaftar.');
+      }
+      throw error;
+    });
 
     let participant: { participant_code: string; full_name: string } | undefined;
 
