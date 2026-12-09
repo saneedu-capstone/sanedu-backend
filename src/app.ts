@@ -1,6 +1,7 @@
 import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
+import { rateLimit } from 'express-rate-limit';
 import { env } from './config/env.js';
 import { pool } from './config/database.js';
 import { errorHandler } from './middlewares/error-handler.js';
@@ -13,6 +14,8 @@ app.use(helmet());
 app.use(cors({ origin: env.corsOrigin }));
 app.use(express.json({ limit: '16kb' }));
 app.use(requestId);
+app.use('/api/v1/auth/login', rateLimit({ windowMs: 60_000, limit: 5, standardHeaders: true, legacyHeaders: false, handler: (request, response) => response.status(429).json({ error: { code: 'RATE_LIMITED', message: 'Terlalu banyak percobaan.', details: null, request_id: request.requestId } }) }));
+app.use('/api/v1', rateLimit({ windowMs: 60_000, limit: 60, standardHeaders: true, legacyHeaders: false, skip: (request) => request.path === '/health' || request.path === '/auth/login' }));
 
 app.get('/api/v1/health', async (request, response) => {
   try {

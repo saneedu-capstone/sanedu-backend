@@ -16,15 +16,15 @@ function parseQuestions(source: string): Question[] {
   let current: Question | undefined;
 
   for (const rawLine of lines) {
-    const line = rawLine.trim();
-    const categoryMatch = line.match(/^No\.\s*\| Pernyataan \(([RIASEC])\)$/);
+    const line = rawLine.trim().replace(/\u00a0/g, ' ');
+    const categoryMatch = line.match(/^No\.\s*\\?\|\s*Pernyataan\s+\(([RIASEC])\)$/);
 
     if (categoryMatch) {
       category = categoryMatch[1];
       continue;
     }
 
-    const questionMatch = line.match(/^(\d+)\.?\s*\|\s*(.+)$/);
+    const questionMatch = line.match(/^(\d+)\.?\s*\\?\|\s*(.+)$/);
 
     if (questionMatch) {
       const number = Number(questionMatch[1]);

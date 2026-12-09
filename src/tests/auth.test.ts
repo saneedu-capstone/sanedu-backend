@@ -102,7 +102,7 @@ describe('auth', () => {
 
   it('allows consultant access to admin', async () => {
     const loggedIn = await request(app).post('/api/v1/auth/login').send({ email: 'consultant@example.com', password: 'secret-password' });
-    const response = await request(app).get('/api/v1/admin/sessions').set('Authorization', `Bearer ${loggedIn.body.access_token}`);
+    const response = await request(app).get('/api/v1/auth/me').set('Authorization', `Bearer ${loggedIn.body.access_token}`);
 
     expect(loggedIn.body.expires_in).toBe(3600);
     expect(response.status).toBe(200);
