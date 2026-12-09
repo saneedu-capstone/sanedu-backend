@@ -26,8 +26,6 @@ function authRateLimit() {
 
 app.use('/api/v1/auth/login', authRateLimit());
 app.use('/api/v1/auth/register', authRateLimit());
-app.use('/api/v1', rateLimit({ windowMs: 60_000, limit: 60, standardHeaders: true, legacyHeaders: false, skip: (request) => request.path === '/health' || request.path === '/auth/login' || request.path === '/auth/register' }));
-
 app.get('/api/v1/health', async (request, response) => {
   try {
     await pool.query('SELECT 1');
