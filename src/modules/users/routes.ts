@@ -5,7 +5,7 @@ import * as controller from './controller.js';
 
 export const usersRouter = Router();
 
-usersRouter.use(requireAuth, requireRole('consultant'), userRateLimit);
+usersRouter.use(requireAuth, userRateLimit);
 usersRouter.get('/', controller.list);
 usersRouter.get('/:id', controller.detail);
 usersRouter.post('/', controller.create);
