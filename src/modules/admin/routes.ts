@@ -4,7 +4,7 @@ import { userRateLimit } from '../../middlewares/user-rate-limit.js';
 import * as controller from './controller.js';
 
 export const adminRouter = Router();
-adminRouter.use(requireAuth,  userRateLimit);
+adminRouter.use(requireAuth, requireRole('consultant'), userRateLimit);
 adminRouter.get('/sessions', controller.list);
 adminRouter.get('/sessions/:id', controller.detail);
 adminRouter.post('/sessions/:id/regenerate', controller.regenerate);
