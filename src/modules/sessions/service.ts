@@ -55,7 +55,7 @@ export async function saveAnswers(sessionId: string, userId: string, input: Answ
       const number = numbers.get(answer.question_id)!;
       if (!(number <= 27 ? answer.value >= 1 && answer.value <= 5 : answer.value === 0 || answer.value === 1)) throw new AppError(422, 'INVALID_INPUT', 'Ada jawaban yang tidak valid.', [{ field: `answers[${index}].value`, message: number <= 27 ? 'Harus 1 sampai 5.' : 'Harus 0 atau 1.' }]);
     }
-    for (const answer of input.answers) await client.query('INSERT INTO answers (session_id, question_id, value) VALUES ($1, $2, $3) ON CONFLICT (session_id, question_id) DO UPDATE SET value = EXCLUDED.value', [sessionId, answer.question_id, answer.value]);
+    await client.query('INSERT INTO answers (session_id, question_id, value) SELECT $1::uuid, * FROM unnest($2::smallint[], $3::smallint[]) ON CONFLICT (session_id, question_id) DO UPDATE SET value = EXCLUDED.value', [sessionId, ids, input.answers.map((answer) => answer.value)]);
     const answered = await client.query<{ count: string }>('SELECT COUNT(*)::text AS count FROM answers WHERE session_id = $1', [sessionId]);
     await client.query('COMMIT');
     return { saved: input.answers.length, answered_total: Number(answered.rows[0].count), total_questions: 237 };
@@ -74,7 +74,8 @@ export async function submitSession(sessionId: string, userId: string) {
     const answerIds = new Set(answered.rows.map((answer) => answer.question_id));
     const missing = questions.rows.filter((question) => !answerIds.has(question.id)).map((question) => question.number);
     if (missing.length) throw new AppError(422, 'INCOMPLETE_ANSWERS', 'Masih ada jawaban kosong.', missing);
-    for (const score of calculateScores(answered.rows, questions.rows)) await client.query('INSERT INTO category_scores (session_id, category, raw_score, max_score, is_top) VALUES ($1, $2, $3, $4, $5)', [sessionId, score.category, score.raw_score, score.max_score, score.is_top]);
+    const scores = calculateScores(answered.rows, questions.rows);
+    await client.query('INSERT INTO category_scores (session_id, category, raw_score, max_score, is_top) SELECT $1::uuid, * FROM unnest($2::varchar[], $3::int[], $4::int[], $5::boolean[])', [sessionId, scores.map((score) => score.category), scores.map((score) => score.raw_score), scores.map((score) => score.max_score), scores.map((score) => score.is_top)]);
     await client.query("UPDATE assessment_sessions SET status = 'scored' WHERE id = $1", [sessionId]);
     const recommendation = await client.query<{ id: string }>("INSERT INTO ai_recommendations (session_id, status, input_payload) VALUES ($1, 'pending', $2::jsonb) RETURNING id", [sessionId, JSON.stringify({})]);
     await client.query('COMMIT');

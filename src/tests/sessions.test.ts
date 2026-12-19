@@ -47,7 +47,8 @@ vi.mock('../config/database.js', () => {
       }
       if (sql.startsWith('INSERT INTO answers')) {
         if (failSave) throw new Error('forced failure');
-        answers.get(String(values[0]))!.set(Number(values[1]), Number(values[2]));
+        const [sessionId, ids, answerValues] = values as [string, number[], number[]];
+        ids.forEach((id, index) => answers.get(sessionId)!.set(id, answerValues[index]));
         return { rowCount: 1, rows: [] };
       }
       if (sql.includes('SELECT COUNT(*)')) return { rowCount: 1, rows: [{ count: String(answers.get(String(values[0]))?.size ?? 0) }] };
